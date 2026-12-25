@@ -1,0 +1,28 @@
+{
+  "threadId": "<程序专用审稿聊天 ID>",
+  "archiveRoot": "D:/YourNovel/编辑通过稿",
+  "editorTitle": "小说—程序专用审稿",
+  "turnTimeoutMs": 1200000,
+  "approvalTimeoutMs": 1200000,
+  "interruptGraceMs": 8000,
+  "servicePort": 43167,
+  "model": "<Codex 审稿模型名>",
+  "reasoningEffort": "high",
+  "appServerArgs": ["app-server", "--stdio", "-c", "agents.enabled=false"],
+  "continuityEnabled": true,
+  "continuityRoot": "continuity",
+  "continuityBudgetChars": 1500,
+  "continuityHistorySources": [],
+  "economy": true,
+  "museBridge": {
+    "enabled": false,
+    "transport": "sheets",
+    "folder": "D:/YourNovel/Muse交接",
+    "prefix": "review/",
+    "start": 1,
+    "end": 1,
+    "until": "2000-01-01T00:00:00Z",
+    "waitSeconds": 480,
+    "sheetId": ""
+  }
+}

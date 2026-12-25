@@ -1,0 +1,73 @@
+﻿小说消息中转台 使用说明
+========================
+
+一、这是什么
+------------
+一个在你自己电脑上运行的小程序，用来在两个 AI 之间传话：
+  写作端（如 Antigravity / Gemini/GLM/muse）写稿  →  中转台  →  审稿端（Codex/deepseek）审稿  →  结果返回写作端
+中转台只负责传话、保存通过稿、记录连续性（人物状态、设定、伏笔等），
+不会自己写剧情，也不会替你判断好坏。最终由作者决定。
+
+二、准备工作
+------------
+1. Windows 电脑。
+2. 安装 Node.js 20 或以上版本（https://nodejs.org）。
+3. 安装并登录 Codex 桌面端，在里面准备一个专门用来审稿的聊天。
+4. 写作端（如 Antigravity）支持 MCP 工具。
+
+三、第一次安装（只需做一次）
+----------------------------
+1. 把整个文件夹放到一个固定位置，例如 D:\novel-message-relay。
+2. 复制 settings.example.json，改名为 settings.json，用记事本打开，填写：
+     threadId     ：Codex 审稿聊天的 ID
+     archiveRoot  ：通过稿保存到哪个文件夹（完整路径，用 / 分隔）
+     model        ：Codex 审稿使用的模型名
+   其他项目保持默认即可。
+   （可选）如果想从已有的编辑聊天分出一个专用分支，可以运行：
+     node setup-branch.mjs <源聊天ID> <源回合ID> [分支名]
+3. 在本文件夹打开命令行，运行：
+     node install.mjs
+   它会登记 MCP 工具，并在桌面创建“小说消息中转台”快捷方式。
+4. 重启写作端，或刷新它的 MCP 列表。
+
+四、日常使用
+------------
+1. 双击桌面“小说消息中转台”（或本文件夹里的“打开中转台.cmd”），浏览器会打开控制面板。
+2. 面板有三种模式：
+     逐条确认：每份稿子要你点“单次放行”才会交给编辑（默认）
+     自动传话：自动交给编辑，不用你点
+     暂停    ：停止新的投递
+3. 在写作端告诉 AI：先调用 relay_status 检查连接，没问题后再开始写作。
+4. 写作端会这样使用三个工具：
+     relay_status          查看中转台状态
+     relay_get_continuity  写稿前查人物、设定、伏笔（不调用模型）
+     relay_to_editor       交稿或和编辑讨论
+         交正文：kind=draft，填写 chapter（章号）和 revision（第几稿），
+                 message 只放完整正文
+         讨论  ：kind=message
+5. 编辑通过的稿子会自动保存到 archiveRoot，每份包含：
+     正文.txt / 审核回复.txt / 记录.json
+
+五、遇到问题
+------------
+- 面板显示“结果待核对”：不要重发。先点“只读检查结果”，必要时到 Codex 聊天里手动核对。
+- 审稿通过但没保存成功：点“仅补存”，不会重新审稿。
+- 连续性档案出错：点“仅修复档案”，不会重新审稿。
+- 启动失败：查看 runtime\service-error.log 或 runtime\launch-error.log。
+- 停止后台服务：node launch.mjs --stop（没有稿子在处理时才能停）。
+- 检查连接：node check.mjs（不调用模型）。
+
+六、隐私提醒（重要）
+--------------------
+下面这些会在使用过程中自动生成，里面有你的稿子或私人信息，
+千万不要上传或分享：
+  settings.json、branch-setup.json、mcp-entry.json
+  runtime\ 文件夹（完整原文、审稿回复、访问令牌、加密凭据）
+  continuity\ 文件夹（连续性档案）
+  你的通过稿保存文件夹
+.gitignore 已经默认排除了它们。
+
+七、可选：Muse 辅审
+-------------------
+默认关闭。需要时在 settings.json 的 museBridge 中设置 enabled=true，
+并运行 node sheets-setup.mjs 按提示授权 Google 表格。不用就不必理会。
